@@ -21,6 +21,12 @@ adapted to AWS services.
 | `09_cloudtrail_suspicious_audit.sh` | Privilege-escalation-shaped events, root account usage, anti-forensics activity (disabled logging, deleted trails) in the last `LOOKBACK_HOURS` |
 | `10_securityhub_guardduty_audit.sh` | Aggregates active CRITICAL/HIGH Security Hub and GuardDuty findings across regions |
 | `11_account_baseline_audit.sh` | **Account-level security baseline drift** — IAM password policy, S3 account-wide Block Public Access, EBS encryption by default, multi-region CloudTrail with log file validation, AWS Config recording |
+| `12_encryption_at_rest_audit.sh` | Unencrypted EBS volumes and snapshots, RDS instances and clusters, EFS file systems, and S3 buckets with no default encryption |
+| `13_backup_retention_audit.sh` | RDS/Aurora backup retention below `MIN_BACKUP_DAYS` (default 7), DynamoDB tables without point-in-time recovery, S3 buckets without versioning |
+| `14_cloudwatch_alarms_audit.sh` | Running EC2, RDS and SQS resources with no CloudWatch alarm on CPU, free storage/memory or message age |
+| `15_tls_certificate_audit.sh` | Load balancer listeners serving plain HTTP or old TLS policies, ACM certificates expired or not auto-renewing, CloudFront plain HTTP or old TLS |
+| `16_eks_audit.sh` | EKS API endpoints open to `0.0.0.0/0`, missing control plane logs, secrets not KMS-encrypted |
+| `17_inventory_tags_audit.sh` | EC2, RDS, EKS and S3 resources with no owner tag (`REQUIRED_TAGS`, default `Owner\|VantaOwner`) |
 
 Each script prints `ISSUE: ...` lines for anything actionable, or a `No
 issues found` line if clean. The GitHub Actions workflow captures each
@@ -34,6 +40,12 @@ anything was found. Findings are expected (e.g. this account's admin user
 legitimately having `AdministratorAccess`), and are already surfaced via
 email; a green run means the audits executed and the email sent, a red run
 means one of those two things failed to happen.
+
+## Compliance mapping
+
+[`compliance/control-mapping.md`](compliance/control-mapping.md) maps every script to the
+SOC 2 and NIST 800-53 controls it gives evidence for, and lists what is not
+covered yet.
 
 ## Posture report
 
