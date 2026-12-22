@@ -39,11 +39,31 @@ days_ago_epoch() {
   fi
 }
 
+# Convert a timestamp to epoch seconds. Handles ISO 8601 ("2026-05-01T10:00:00Z",
+# "...+00:00", with or without fractional seconds) and the "YYYY-MM-DD HH:MM:SS"
+# form found in EC2 StateTransitionReason. Works with GNU date (Linux) and
+# BSD date (macOS). Prints 0 and warns on stderr if the value cannot be parsed.
 to_epoch() {
-  local ts="$1"
+  local ts="$1" n sign hh mm adj=0 base
   if date -d "$ts" +%s >/dev/null 2>&1; then
     date -d "$ts" +%s
+    return
+  fi
+  # BSD/macOS date has no -d: normalise to YYYY-MM-DDTHH:MM:SS in UTC.
+  n="${ts/ /T}"
+  n="${n% GMT}"
+  n="${n%Z}"
+  if [[ "$n" == *T* && "$n" =~ ^(.*[0-9])([+-])([0-9]{2}):?([0-9]{2})$ ]]; then
+    n="${BASH_REMATCH[1]}"; sign="${BASH_REMATCH[2]}"
+    hh="${BASH_REMATCH[3]}"; mm="${BASH_REMATCH[4]}"
+    adj=$(( 10#$hh * 3600 + 10#$mm * 60 ))
+    [[ "$sign" == "-" ]] && adj=$(( -adj ))
+  fi
+  n="${n%%.*}"
+  if base="$(TZ=UTC date -j -f "%Y-%m-%dT%H:%M:%S" "$n" +%s 2>/dev/null)"; then
+    echo $(( base - adj ))
   else
-    date -j -f "%Y-%m-%dT%H:%M:%S" "${ts%%.*}" +%s 2>/dev/null || echo 0
+    echo "to_epoch: could not parse timestamp '$ts'" >&2
+    echo 0
   fi
 }
