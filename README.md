@@ -35,6 +35,21 @@ legitimately having `AdministratorAccess`), and are already surfaced via
 email; a green run means the audits executed and the email sent, a red run
 means one of those two things failed to happen.
 
+## Posture report
+
+`report/posture-report-template.md` is the leadership report format
+(Summary, Scope and Coverage, Findings by Risk, Identity Hygiene, Cleanup
+Backlog, Cleanup Cost Impact, Run Notes, Recommended next moves). Fill it in
+from the findings, then build the HTML and PDF:
+
+```bash
+report/build-report.sh my-report.md out/
+```
+
+The PDF step needs Chrome or Chromium; without it only the HTML is written.
+Keep real findings and account IDs out of this repo — write finished reports
+somewhere private.
+
 ## Setup
 
 ### 1. AWS side (already done for this account)
